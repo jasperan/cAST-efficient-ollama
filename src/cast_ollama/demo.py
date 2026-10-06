@@ -64,6 +64,7 @@ def vectorize_code(
     methods: Iterable[str],
     embedder: CodeEmbedder,
     enrich_metadata: bool = False,
+    append: bool = False,
 ) -> Dict[str, int]:
     extractor = OllamaMetadataExtractor() if enrich_metadata else None
     chunks_to_insert: List[Dict] = []
@@ -90,7 +91,8 @@ def vectorize_code(
                 }
             )
 
-    delete_all_chunks()
+    if not append:
+        delete_all_chunks()
     bulk_insert_chunks(chunks_to_insert)
     return counts
 
