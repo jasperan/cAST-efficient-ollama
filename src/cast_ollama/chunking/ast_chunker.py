@@ -45,18 +45,22 @@ class ASTChunker:
     def _count_non_whitespace(self, text: str) -> int:
         return len(re.sub(r"\s+", "", text))
 
-    def _extract_node_text(self, code: str, node: tree_sitter.Node) -> str:  # type: ignore[name-defined]
-        return code[node.start_byte : node.end_byte]
+    def _extract_node_text(self, code: "str | bytes", node: tree_sitter.Node) -> str:  # type: ignore[name-defined]
+        # tree-sitter offsets are UTF-8 byte offsets, so slice the encoded source.
+        source = code if isinstance(code, bytes) else code.encode("utf-8")
+        return source[node.start_byte : node.end_byte].decode("utf-8", errors="replace")
 
     def _apply_overlap(self, code: str, chunks: List[Dict]) -> List[Dict]:
         if not chunks:
             return chunks
 
         lines = code.splitlines()
+        # Spans are measured before any overlap is prepended so overlap does not compound.
+        original_starts = [chunk["start_line"] for chunk in chunks]
         for index in range(1, len(chunks)):
             previous = chunks[index - 1]
             current = chunks[index]
-            span = previous["end_line"] - previous["start_line"] + 1
+            span = previous["end_line"] - original_starts[index - 1] + 1
             overlap_lines = int(span * self.overlap_percentage / 100)
             if overlap_lines <= 0:
                 continue
@@ -184,7 +188,7 @@ class ASTChunker:
             return self._stdlib_chunks(code)
 
         tree = self.parser.parse(bytes(code, "utf8"))
-        chunks = self._recursive_chunk(code, tree.root_node)
+        chunks = self._recursive_chunk(code.encode("utf-8"), tree.root_node)
         if not chunks:
             return self._stdlib_chunks(code)
         return self._apply_overlap(code, chunks)
