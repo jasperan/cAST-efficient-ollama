@@ -14,18 +14,23 @@ class RandomChunker:
 
     def chunk(self, code: str) -> List[Dict]:
         chunks = []
+        if self.chunk_size <= 0:
+            raise ValueError("chunk_size must be positive")
         overlap_size = int(self.chunk_size * self.overlap_percentage / 100)
+        step = self.chunk_size - overlap_size
+        if step <= 0:
+            raise ValueError("overlap_percentage must be less than 100")
         start = 0
         code_length = len(code)
-        current_line = 1
 
         while start < code_length:
             end = min(start + self.chunk_size, code_length)
             chunk_content = code[start:end]
 
-            chunk_lines = chunk_content.splitlines(True)
-            start_line = current_line
-            end_line = current_line + len(chunk_lines) - 1
+            start_line = code.count("\n", 0, start) + 1
+            end_line = code.count("\n", 0, end) + 1
+            if end > start and code[end - 1] == "\n":
+                end_line -= 1
 
             chunks.append(
                 {
@@ -37,7 +42,8 @@ class RandomChunker:
                 }
             )
 
-            start += self.chunk_size - overlap_size
-            current_line = end_line - int(len(chunk_lines) * (self.overlap_percentage / 100)) + 1
+            if end >= code_length:
+                break
+            start += step
 
         return chunks
