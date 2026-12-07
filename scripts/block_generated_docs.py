@@ -19,8 +19,6 @@ ALLOWLIST = {
     "README.md",
     "CONTRIBUTING.md",
     "SECURITY.md",
-    "project_summary_ollama.md",
-    "cursor_prompt_ollama.md",
 }
 
 
