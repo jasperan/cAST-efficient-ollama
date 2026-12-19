@@ -40,7 +40,11 @@ class _FlagEmbeddingBackend(_BaseRerankerBackend):
 
     def rerank(self, query: str, candidates: Sequence[str], top_k: int) -> List[Tuple[int, float]]:
         pairs = [[query, candidate] for candidate in candidates]
+        if not pairs:
+            return []
         scores = self.reranker.compute_score(pairs, normalize=True)
+        if isinstance(scores, (int, float)):  # FlagReranker returns a bare float for a single pair
+            scores = [scores]
         ranked = sorted(enumerate(scores), key=lambda item: item[1], reverse=True)
         return [(index, float(score)) for index, score in ranked[:top_k]]
 

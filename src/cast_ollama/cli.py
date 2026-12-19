@@ -122,6 +122,7 @@ def run_vectorize(args, *, embedding_backend: str, enrich_metadata: bool) -> int
         methods=methods,
         embedder=CodeEmbedder(backend=embedding_backend),
         enrich_metadata=enrich_metadata,
+        append=args.append,
     )
     print(f"Vectorized and stored {sum(counts.values())} chunks from {args.sample_file}.")
     return 0
