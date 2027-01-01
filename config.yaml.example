@@ -8,6 +8,16 @@ ollama:
   model: llama2
   embed_model: nomic-embed-text
 
+metadata:
+  backend: ollama
+
+muse_glimmer:
+  endpoint: http://127.0.0.1:8020/v1
+  model: muse-glimmer
+  timeout: 600
+  max_tokens: 4096
+  reasoning_effort: low
+
 embedding:
   model: microsoft/codebert-base
   backend: hash

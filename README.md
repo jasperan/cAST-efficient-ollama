@@ -123,6 +123,24 @@ You can still request richer integrations explicitly:
 cast-ollama --action search --embedding-backend sentence-transformers --reranker-backend flag --query "database connection"
 ```
 
+### Code metadata enrichment with Muse-Glimmer
+
+`--enrich-metadata` asks a model for each chunk's purpose, input parameters, return type, docstring, dependencies, and complexity. It uses Ollama by default; pass `--metadata-backend muse-glimmer` to use a Muse-Glimmer server instead:
+
+```bash
+cast-ollama --action vectorize --profile local --enrich-metadata --metadata-backend muse-glimmer --sample-file examples/sample.py
+```
+
+Muse-Glimmer is not an Ollama model. It needs its own OpenAI-compatible server (ExLlamaV3 through TabbyAPI) with about 8.7 GB of free GPU memory; see the [model page](https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-1.9bpw-OR). It is text-only and provides no embeddings, so embeddings stay on their configured backend.
+
+Defaults for this option:
+
+- Base URL `http://127.0.0.1:8020/v1`, model name `muse-glimmer`, no API key
+- 600 s timeout, `max_tokens` 4096, `reasoning_effort` `low`; no sampling values are sent
+- The model always thinks first, and thinking counts against `max_tokens`. When a reply comes back with `content: null` and `finish_reason: "length"`, the extractor retries once with a larger `max_tokens` and, if there is still no answer, records a clear `Unable to extract ...` metadata value instead of an empty answer.
+
+Change the endpoint or model with `--muse-endpoint` / `--muse-model`, the `MUSE_GLIMMER_*` environment variables (see `.env.example`), or the `muse_glimmer` section in `config.yaml`. `cast-ollama --action doctor --metadata-backend muse-glimmer` checks the Muse-Glimmer endpoint instead of treating it as an Ollama model.
+
 
 ## Oracle-backed walkthrough
 
@@ -163,6 +181,16 @@ ollama:
   endpoint: http://localhost:11434
   model: llama2
   embed_model: nomic-embed-text
+
+metadata:
+  backend: ollama
+
+muse_glimmer:
+  endpoint: http://127.0.0.1:8020/v1
+  model: muse-glimmer
+  timeout: 600
+  max_tokens: 4096
+  reasoning_effort: low
 
 embedding:
   model: microsoft/codebert-base

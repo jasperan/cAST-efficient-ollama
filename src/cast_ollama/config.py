@@ -15,6 +15,14 @@ class AppConfig:
             "model": "llama2",
             "embed_model": "nomic-embed-text",
         },
+        "metadata": {"backend": "ollama"},
+        "muse_glimmer": {
+            "endpoint": "http://127.0.0.1:8020/v1",
+            "model": "muse-glimmer",
+            "timeout": 600,
+            "max_tokens": 4096,
+            "reasoning_effort": "low",
+        },
         "embedding": {"model": "microsoft/codebert-base", "backend": "hash", "dimension": 768},
         "reranker": {"model": "BAAI/bge-reranker-v2-m3", "backend": "lexical"},
         "chroma": {"persist_dir": ".cast_ollama/chroma", "collection": "code_chunks"},
@@ -43,6 +51,13 @@ class AppConfig:
         self.OLLAMA_ENDPOINT = self._resolve(config_data, "ollama", "endpoint", env="OLLAMA_ENDPOINT")
         self.OLLAMA_MODEL = self._resolve(config_data, "ollama", "model", env="OLLAMA_MODEL")
         self.OLLAMA_EMBED_MODEL = self._resolve(config_data, "ollama", "embed_model", env="OLLAMA_EMBED_MODEL")
+
+        self.METADATA_BACKEND = self._resolve(config_data, "metadata", "backend", env="METADATA_BACKEND")
+        self.MUSE_GLIMMER_ENDPOINT = self._resolve(config_data, "muse_glimmer", "endpoint", env="MUSE_GLIMMER_ENDPOINT")
+        self.MUSE_GLIMMER_MODEL = self._resolve(config_data, "muse_glimmer", "model", env="MUSE_GLIMMER_MODEL")
+        self.MUSE_GLIMMER_TIMEOUT = int(self._resolve(config_data, "muse_glimmer", "timeout", env="MUSE_GLIMMER_TIMEOUT"))
+        self.MUSE_GLIMMER_MAX_TOKENS = int(self._resolve(config_data, "muse_glimmer", "max_tokens", env="MUSE_GLIMMER_MAX_TOKENS"))
+        self.MUSE_GLIMMER_REASONING_EFFORT = self._resolve(config_data, "muse_glimmer", "reasoning_effort", env="MUSE_GLIMMER_REASONING_EFFORT")
 
         self.EMBEDDING_MODEL = self._resolve(config_data, "embedding", "model", env="EMBEDDING_MODEL")
         self.SENTENCE_TRANSFORMER_MODEL = self.EMBEDDING_MODEL
