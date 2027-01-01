@@ -131,7 +131,7 @@ cast-ollama --action search --embedding-backend sentence-transformers --reranker
 cast-ollama --action vectorize --profile local --enrich-metadata --metadata-backend muse-glimmer --sample-file examples/sample.py
 ```
 
-Muse-Glimmer is not an Ollama model. It needs its own OpenAI-compatible server (ExLlamaV3 through TabbyAPI) with about 8.7 GB of free GPU memory; see the [model page](https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-1.9bpw-OR). It is text-only and provides no embeddings, so embeddings stay on their configured backend.
+Muse-Glimmer is not an Ollama model. It needs its own OpenAI-compatible server (ExLlamaV3 through TabbyAPI) with about 8.7 GB of free GPU memory; see the [model page](https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-1.9bpw-OR). Add `--served-model-name muse-glimmer --port 8020 --disable-auth true --max-seq-len 32768` to the model page's TabbyAPI start command, and keep it on `127.0.0.1`, because it has no login. It is text-only and provides no embeddings, so embeddings stay on their configured backend.
 
 Defaults for this option:
 
