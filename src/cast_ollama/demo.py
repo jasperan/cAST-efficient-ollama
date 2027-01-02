@@ -8,9 +8,10 @@ from cast_ollama.chunking.ast_chunker import ASTChunker
 from cast_ollama.chunking.random_chunker import RandomChunker
 from cast_ollama.comparison.analyzer import Analyzer
 from cast_ollama.comparison.reporter import Reporter
+from cast_ollama.config import Config
 from cast_ollama.embedding.embedder import CodeEmbedder
 from cast_ollama.embedding.reranker import CodeReranker
-from cast_ollama.metadata.extractor import OllamaMetadataExtractor
+from cast_ollama.metadata.extractor import MuseGlimmerMetadataExtractor, OllamaMetadataExtractor
 from cast_ollama.oracle_db.operations import bulk_insert_chunks, delete_all_chunks
 from cast_ollama.retrieval.search import SearchPipeline
 
@@ -57,6 +58,15 @@ def _build_chunker(method: str):
     return ASTChunker()
 
 
+def build_metadata_extractor(backend: str | None = None):
+    selected = (backend or Config.METADATA_BACKEND or "ollama").strip().lower()
+    if selected == "muse-glimmer":
+        return MuseGlimmerMetadataExtractor()
+    if selected == "ollama":
+        return OllamaMetadataExtractor()
+    raise ValueError(f"Unknown metadata backend: {selected}")
+
+
 def vectorize_code(
     code: str,
     *,
@@ -65,8 +75,9 @@ def vectorize_code(
     embedder: CodeEmbedder,
     enrich_metadata: bool = False,
     append: bool = False,
+    metadata_backend: str | None = None,
 ) -> Dict[str, int]:
-    extractor = OllamaMetadataExtractor() if enrich_metadata else None
+    extractor = build_metadata_extractor(metadata_backend) if enrich_metadata else None
     chunks_to_insert: List[Dict] = []
     counts: Dict[str, int] = {}
 
@@ -108,6 +119,7 @@ def run_demo(
     output_dir: str | None = None,
     top_k_final: int | None = None,
     use_rerank: bool | None = None,
+    metadata_backend: str | None = None,
 ) -> Dict[str, object]:
     code = Path(sample_file).read_text(encoding="utf-8") if sample_file else generate_synthetic_code()
     code_origin = sample_file or "synthetic"
@@ -120,6 +132,7 @@ def run_demo(
         methods=("random", "ast"),
         embedder=embedder,
         enrich_metadata=enrich_metadata,
+        metadata_backend=metadata_backend,
     )
 
     analyzer = Analyzer(search_pipeline=SearchPipeline(embedder=embedder, reranker=reranker))

@@ -49,6 +49,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--storage-backend", choices=["auto", "chroma", "oracle"], help="Force a storage backend instead of relying on profile/env defaults")
     parser.add_argument("--ollama-endpoint", default=Config.OLLAMA_ENDPOINT)
     parser.add_argument("--ollama-model", default=Config.OLLAMA_MODEL)
+    parser.add_argument("--metadata-backend", dest="metadata_backend", choices=["ollama", "muse-glimmer"], default=Config.METADATA_BACKEND, help="Backend used by --enrich-metadata")
+    parser.add_argument("--muse-endpoint", default=Config.MUSE_GLIMMER_ENDPOINT, help="OpenAI-compatible base URL of a Muse-Glimmer server")
+    parser.add_argument("--muse-model", default=Config.MUSE_GLIMMER_MODEL, help="Model name sent to the Muse-Glimmer server")
     parser.add_argument("--enrich-metadata", nargs="?", const=True, default=False, type=parse_bool)
     parser.add_argument("--rerank", nargs="?", const=True, default=True, type=parse_bool)
     parser.add_argument("--append", nargs="?", const=True, default=False, type=parse_bool)
@@ -73,6 +76,9 @@ def apply_overrides(args) -> tuple[str, str, bool]:
 
     Config.OLLAMA_ENDPOINT = args.ollama_endpoint
     Config.OLLAMA_MODEL = args.ollama_model
+    Config.METADATA_BACKEND = args.metadata_backend
+    Config.MUSE_GLIMMER_ENDPOINT = args.muse_endpoint
+    Config.MUSE_GLIMMER_MODEL = args.muse_model
     Config.VERBOSE = args.verbose
     Config.REPORT_DIR = args.report_dir
 
@@ -160,6 +166,8 @@ def run_doctor(args, *, embedding_backend: str, reranker_backend: str) -> int:
         reranker_backend=reranker_backend,
         endpoint=args.ollama_endpoint,
         sample_file=str(resolve_sample_file(args.sample_file)),
+        metadata_backend=args.metadata_backend,
+        muse_endpoint=args.muse_endpoint,
     )
 
     if args.output == "json":
@@ -167,6 +175,7 @@ def run_doctor(args, *, embedding_backend: str, reranker_backend: str) -> int:
             "config": dict(status["config"]),
             "modules": status["modules"],
             "ollama_status": status["ollama_status"],
+            "muse_glimmer_status": status["muse_glimmer_status"],
         }
         payload["config"]["report_dir"] = args.report_dir
         print(json.dumps(payload, indent=2))
